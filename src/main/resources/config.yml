@@ -1,0 +1,12 @@
+# Largest schematic file that will be read, in megabytes.
+max-file-size-mb: 5
+# Largest box (width x height x length) that will be pasted.
+# Pasting runs on the main thread, so raising this can freeze the server.
+max-volume: 2000000
+# corner: the build's lowest corner is placed at your feet (extends toward +X and +Z).
+# origin: keeps the copy offset saved in the file (may paste far from you).
+anchor: corner
+# true: air in the schematic clears existing blocks.
+paste-air: true
+# true: also paste entities (mobs, armor stands, item frames).
+paste-entities: false
