@@ -91,4 +91,43 @@ public final class PasteSchematicCommand implements CommandExecutor {
     private void sync(Player player, Runnable task) {
         if (!plugin.isEnabled()) {
             return;
+        }        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            busy.remove(player.getUniqueId());
+            if (player.isOnline()) {
+                task.run();
+            }
+        });
+    }
+
+    private void explainDownload(Player player, SchematicUrlValidator.Result url) {
+        send(player, "No local file yet. The site requires you to download it yourself.", NamedTextColor.YELLOW);
+        player.sendMessage(Component.text("[Open download page]", NamedTextColor.AQUA)
+                .clickEvent(ClickEvent.openUrl(url.pageUrl())));
+        send(player, "Save it as plugins/PasteSchematic/schematics/" + url.id()
+                + ".schem (or .schematic), then run the command again.", NamedTextColor.GRAY);
+    }
+
+    private void paste(Player player, Location feet, String id, Clipboard clipboard) {
+        BlockVector3 size = clipboard.getDimensions();
+        long volume = (long) size.x() * size.y() * size.z();
+        if (volume > plugin.getConfig().getLong("max-volume", 2_000_000)) {
+            send(player, "Paste failed: this build is over the size limit.", NamedTextColor.RED);
+            return;
         }
+        try {
+            paster.paste(player, feet, clipboard,
+                    !"origin".equalsIgnoreCase(plugin.getConfig().getString("anchor", "corner")),
+                    plugin.getConfig().getBoolean("paste-air", true),
+                    plugin.getConfig().getBoolean("paste-entities", false));
+            send(player, "Schematic pasted! Use //undo to revert.", NamedTextColor.GREEN);
+            plugin.getLogger().info(player.getName() + " pasted schematic " + id);
+        } catch (Exception e) {
+            plugin.getLogger().log(Level.WARNING, "Could not paste schematic " + id, e);
+            send(player, "Paste failed. Check the console for details.", NamedTextColor.RED);
+        }
+    }
+
+    private static void send(CommandSender to, String text, NamedTextColor color) {
+        to.sendMessage(Component.text(text, color));
+    }
+}
