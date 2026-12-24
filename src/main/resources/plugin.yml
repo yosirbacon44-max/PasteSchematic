@@ -1,0 +1,14 @@
+name: PasteSchematic
+version: '1.0.0'
+main: io.github.pasteschematic.PasteSchematicPlugin
+api-version: '1.21.11'
+description: Paste Minecraft-Schematics.com builds at your feet.
+depend: [WorldEdit]
+commands:
+  pasteschematic:
+    description: Paste a schematic by its Minecraft-Schematics.com URL.
+    usage: /pasteschematic <url>
+permissions:
+  pasteschematic.use:
+    description: Allows /pasteschematic.
+    default: op
